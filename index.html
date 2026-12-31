@@ -1,0 +1,1580 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memories – Your Personal Space</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#f7f4ed;
+  --paper:#fffdf9;
+  --paper2:#f2ece2;
+  --ink:#40372f;
+  --muted:#998c7d;
+  --line:#e9e1d6;
+  --brown:#8b684d;
+  --brown2:#6e4d36;
+  --shadow:0 8px 28px rgba(75,53,35,.07);
+  --danger:#bd6258;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:"Be Vietnam Pro",sans-serif;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.6;
+}
+
+button,input,textarea,select{
+  font-family:"Be Vietnam Pro",sans-serif;
+  font-size:inherit;
+}
+
+button{cursor:pointer}
+.hidden{display:none!important}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible{
+  outline:2px solid #b28b68;
+  outline-offset:2px;
+}
+
+/* AUTH */
+
+.auth-page{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:22px;
+ background:
+ radial-gradient(circle at 15% 20%,#eadfce,transparent 35%),
+ radial-gradient(circle at 85% 80%,#e9ddcf,transparent 35%),
+ var(--bg);
+}
+
+.auth-card{
+ width:min(100%,430px);
+ padding:36px;
+ background:var(--paper);
+ border:1px solid var(--line);
+ border-radius:24px;
+ box-shadow:var(--shadow);
+}
+
+.logo{text-align:center;margin-bottom:25px}
+
+.logo-mark{
+ width:62px;
+ height:62px;
+ margin:0 auto 13px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:#efe4d7;
+ color:var(--brown);
+ font-size:30px;
+}
+
+.logo h1{
+ font-size:30px;
+ font-weight:700;
+ color:var(--brown2);
+}
+
+.logo p{
+ font-size:13px;
+ color:var(--muted);
+ margin-top:7px;
+}
+
+.auth-tabs{
+ display:flex;
+ background:var(--paper2);
+ padding:4px;
+ border-radius:11px;
+ margin-bottom:22px;
+}
+
+.auth-tab{
+ flex:1;
+ padding:11px;
+ border:0;
+ background:transparent;
+ color:var(--muted);
+ border-radius:8px;
+ font-weight:600;
+}
+
+.auth-tab.active{
+ background:white;
+ color:var(--brown2);
+ box-shadow:0 2px 7px #0000000b;
+}
+
+.field{margin-bottom:16px}
+
+.field label{
+ display:block;
+ font-size:13px;
+ font-weight:600;
+ margin-bottom:8px;
+}
+
+.field input,
+.field textarea,
+.field select{
+ width:100%;
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:12px 13px;
+ background:#fff;
+ color:var(--ink);
+ line-height:1.6;
+}
+
+.field textarea{
+ min-height:115px;
+ resize:vertical;
+}
+
+.primary-btn{
+ border:0;
+ background:var(--brown);
+ color:#fff;
+ border-radius:10px;
+ padding:13px 18px;
+ font-weight:700;
+}
+
+.primary-btn:hover,.add-btn:hover{background:var(--brown2)}
+.auth-submit{width:100%}
+
+.auth-message{
+ text-align:center;
+ font-size:13px;
+ line-height:1.7;
+ margin-top:14px;
+}
+
+/* APP */
+
+.app{min-height:100vh}
+
+.topbar{
+ height:62px;
+ position:fixed;
+ z-index:20;
+ left:0;
+ right:0;
+ top:0;
+ background:#fffdf9ed;
+ border-bottom:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 24px;
+ backdrop-filter:blur(12px);
+}
+
+.brand{display:flex;align-items:center;gap:9px}
+
+.brand-icon{
+ width:34px;
+ height:34px;
+ border-radius:10px;
+ background:#efe4d7;
+ color:var(--brown);
+ display:grid;
+ place-items:center;
+ font-size:20px;
+}
+
+.brand-name{
+ font-size:21px;
+ font-weight:700;
+ color:var(--brown2);
+}
+
+.avatar{
+ width:29px;
+ height:29px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:#e9dfd2;
+ color:var(--brown2);
+ font-weight:700;
+ font-size:12px;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+ position:fixed;
+ top:62px;
+ bottom:0;
+ left:0;
+ width:190px;
+ padding:20px 12px;
+ background:#fbf9f4;
+ border-right:1px solid var(--line);
+ overflow:auto;
+ z-index:10;
+}
+
+.nav-label{
+ font-size:10px;
+ letter-spacing:1px;
+ color:#b0a394;
+ padding:8px 10px 12px;
+}
+
+.nav-btn{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:10px;
+ border:0;
+ background:transparent;
+ color:#766b60;
+ text-align:left;
+ padding:10px 11px;
+ border-radius:9px;
+ margin:2px 0;
+ font-size:13px;
+}
+
+.nav-btn .ico{
+ width:17px;
+ text-align:center;
+ font-size:14px;
+}
+
+.nav-btn:hover,.nav-btn.active{
+ background:#eae3d8;
+ color:var(--brown2);
+ font-weight:600;
+}
+
+/* MAIN */
+
+.main{
+ margin-left:190px;
+ padding:86px 28px 35px;
+ max-width:1500px;
+}
+
+.content{max-width:1120px;margin:0 auto}
+
+.welcome{
+ background:linear-gradient(115deg,#eee5d7,#e8ddce);
+ border:1px solid #e6dacb;
+ border-radius:15px;
+ padding:20px 22px;
+ margin-bottom:13px;
+ position:relative;
+ overflow:hidden;
+}
+
+.welcome:after{
+ content:"♡";
+ position:absolute;
+ right:28px;
+ top:5px;
+ font-size:70px;
+ color:#ffffff55;
+}
+
+.eyebrow{
+ font-size:11px;
+ letter-spacing:.5px;
+ color:#8b725b;
+ margin-bottom:8px;
+}
+
+.welcome h2{
+ font-size:25px;
+ font-weight:700;
+ color:#594331;
+ margin-bottom:7px;
+ line-height:1.5;
+}
+
+.welcome p{
+ font-size:13px;
+ color:#8d7b69;
+ font-style:italic;
+}
+
+.add-btn{
+ margin-top:14px;
+ border:0;
+ border-radius:8px;
+ background:var(--brown);
+ color:white;
+ padding:9px 13px;
+ font-size:12px;
+}
+
+.stats-grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-bottom:18px;
+}
+
+.stat{
+ background:var(--paper);
+ border:1px solid #eee7de;
+ border-radius:12px;
+ padding:12px;
+ text-align:center;
+}
+
+.stat strong{
+ display:block;
+ font-size:22px;
+ font-weight:600;
+ color:#66503b;
+ margin-bottom:5px;
+}
+
+.stat span{font-size:11px;color:var(--muted)}
+
+.section-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin:20px 0 12px;
+}
+
+.section-head h3{
+ font-size:17px;
+ font-weight:700;
+ color:#5d4937;
+}
+
+.home-grid{
+ display:grid;
+ grid-template-columns:minmax(0,1.4fr) minmax(220px,.9fr);
+ gap:13px;
+}
+
+.memory-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.memory-card,.panel{
+ background:var(--paper);
+ border:1px solid #eee7de;
+ border-radius:13px;
+ padding:13px;
+ min-width:0;
+}
+
+.memory-card{transition:.2s}
+.memory-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+
+.memory-photo{
+ height:112px;
+ border-radius:9px;
+ background:linear-gradient(135deg,#e7d9c5,#c9b394);
+ display:grid;
+ place-items:center;
+ color:#fff;
+ font-size:34px;
+ margin-bottom:10px;
+ overflow:hidden;
+}
+
+.memory-photo img{width:100%;height:100%;object-fit:cover}
+
+.memory-date{
+ font-size:10px;
+ color:var(--muted);
+ margin-bottom:5px;
+}
+
+.memory-card h4{
+ font-size:15px;
+ font-weight:700;
+ color:#5d4937;
+ margin-bottom:6px;
+ line-height:1.6;
+}
+
+.memory-card p{
+ font-size:12px;
+ line-height:1.8;
+ color:#82766a;
+ display:-webkit-box;
+ -webkit-line-clamp:3;
+ -webkit-box-orient:vertical;
+ overflow:hidden;
+}
+
+.card-foot{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ margin-top:10px;
+ color:#aa9b8a;
+ font-size:11px;
+}
+
+.delete-btn{
+ border:1px solid #ead8d4;
+ background:#fff8f6;
+ color:var(--danger);
+ border-radius:7px;
+ padding:6px 10px;
+ font-size:11px;
+ font-weight:600;
+ transition:.2s;
+}
+
+.delete-btn:hover{
+ background:var(--danger);
+ color:white;
+}
+
+.delete-btn:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.timeline-delete{
+ margin-top:9px;
+}
+
+.future-card{
+ background:#f3ece2;
+ border:1px solid #eee7de;
+ border-radius:13px;
+ padding:18px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ min-height:160px;
+}
+
+.future-card h4{
+ font-size:15px;
+ font-weight:700;
+ color:#5d4937;
+ margin-bottom:7px;
+}
+
+.future-card p{
+ font-size:12px;
+ line-height:1.8;
+ color:#87796b;
+}
+
+.quote{
+ margin-top:15px;
+ text-align:center;
+ border:1px solid var(--line);
+ border-radius:9px;
+ padding:12px;
+ color:#a29586;
+ font-size:12px;
+ font-style:italic;
+ line-height:1.8;
+}
+
+.page-title{
+ font-size:25px;
+ font-weight:700;
+ color:#5d4937;
+ margin-bottom:5px;
+ line-height:1.6;
+}
+
+.page-desc{
+ font-size:13px;
+ color:var(--muted);
+ margin-bottom:18px;
+ line-height:1.8;
+}
+
+.album-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+}
+
+.album-tile{
+ height:150px;
+ border-radius:12px;
+ background:linear-gradient(135deg,#e9dfd0,#c9b99f);
+ display:grid;
+ place-items:center;
+ color:white;
+ font-size:30px;
+ position:relative;
+ overflow:hidden;
+}
+
+.album-tile img{width:100%;height:100%;object-fit:cover}
+
+.album-tile span{
+ position:absolute;
+ bottom:0;
+ left:0;
+ right:0;
+ padding:8px;
+ background:#3e302b88;
+ color:white;
+ font-size:11px;
+}
+
+/* EMPTY */
+
+.empty{
+ grid-column:1/-1;
+ padding:38px 15px;
+ text-align:center;
+ border:1px dashed #d8cbbb;
+ border-radius:13px;
+ color:var(--muted);
+ background:var(--paper);
+ line-height:1.8;
+}
+
+.empty b{
+ display:block;
+ font-size:18px;
+ color:var(--brown2);
+ margin:8px;
+}
+
+/* TIMELINE */
+
+.timeline{
+ position:relative;
+ margin-left:9px;
+ padding-left:25px;
+ border-left:2px solid #e5d9ca;
+}
+
+.timeline-item{position:relative;margin:0 0 20px}
+
+.timeline-item:before{
+ content:"";
+ position:absolute;
+ left:-32px;
+ top:7px;
+ width:11px;
+ height:11px;
+ border-radius:50%;
+ background:#ad8b6b;
+ border:3px solid var(--bg);
+}
+
+.timeline-year{
+ font-size:18px;
+ font-weight:700;
+ color:var(--brown2);
+ margin-bottom:9px;
+}
+
+.timeline-entry{
+ background:var(--paper);
+ border:1px solid var(--line);
+ border-radius:11px;
+ padding:12px;
+ margin-bottom:8px;
+}
+
+.timeline-entry small{color:var(--muted);font-size:10px}
+
+.timeline-entry h4{
+ font-size:15px;
+ font-weight:700;
+ margin:5px 0;
+ color:#5d4937;
+}
+
+.timeline-entry p{
+ font-size:12px;
+ color:#82766a;
+ line-height:1.8;
+ white-space:pre-wrap;
+}
+
+/* MODAL */
+
+.modal{
+ position:fixed;
+ inset:0;
+ z-index:50;
+ background:#30251e77;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+ overflow:auto;
+}
+
+.modal-card{
+ width:min(100%,600px);
+ max-height:94vh;
+ overflow:auto;
+ background:var(--paper);
+ border-radius:17px;
+ padding:23px;
+ box-shadow:0 20px 60px #0003;
+}
+
+.modal-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:18px;
+}
+
+.modal-head h2{
+ font-size:22px;
+ font-weight:700;
+ color:var(--brown2);
+ line-height:1.6;
+}
+
+.close{
+ border:0;
+ background:#f0e9df;
+ color:var(--brown2);
+ width:31px;
+ height:31px;
+ border-radius:50%;
+ font-size:19px;
+}
+
+.two-col{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.moods{display:flex;gap:7px;flex-wrap:wrap}
+
+.mood{
+ width:35px;
+ height:35px;
+ border:1px solid transparent;
+ border-radius:9px;
+ background:#f5f1eb;
+ font-size:19px;
+}
+
+.mood.selected{border-color:var(--brown);background:#eee2d3}
+
+.modal-actions{
+ display:flex;
+ justify-content:flex-end;
+ gap:8px;
+ margin-top:18px;
+}
+
+.cancel{
+ border:1px solid var(--line);
+ background:white;
+ color:var(--brown2);
+ border-radius:9px;
+ padding:11px 16px;
+}
+
+.save{
+ border:0;
+ background:var(--brown);
+ color:white;
+ border-radius:9px;
+ padding:11px 17px;
+ font-weight:600;
+}
+
+.toast{
+ position:fixed;
+ right:20px;
+ bottom:20px;
+ z-index:80;
+ background:#44372d;
+ color:white;
+ padding:12px 16px;
+ border-radius:9px;
+ font-size:12px;
+ box-shadow:var(--shadow);
+ line-height:1.7;
+}
+
+footer{
+ text-align:center;
+ color:#b0a294;
+ font-size:11px;
+ padding:25px;
+ line-height:1.8;
+}
+
+@media(max-width:800px){
+ .sidebar{width:62px;padding:15px 7px}
+ .nav-label{display:none}
+ .nav-btn{justify-content:center;padding:11px 5px}
+ .nav-btn .nav-text{display:none}
+ .nav-btn .ico{font-size:17px}
+ .main{margin-left:62px;padding:80px 17px 25px}
+ .home-grid{grid-template-columns:1fr}
+ .future-card{min-height:130px}
+ .album-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:550px){
+ .topbar{padding:0 13px}
+ .main{padding:78px 12px 20px}
+ .welcome h2{font-size:21px}
+ .memory-grid{grid-template-columns:1fr}
+ .stats-grid{gap:6px}
+ .stat{padding:10px 4px}
+ .stat strong{font-size:19px}
+ .two-col{grid-template-columns:1fr;gap:0}
+ .modal-card{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loadingScreen" class="auth-page">
+  <div>Đang kết nối với Memories...</div>
+</div>
+
+<section id="authPage" class="auth-page hidden">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-mark">♡</div>
+      <h1>Memories</h1>
+      <p>Your personal space of memories</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="loginTab" onclick="switchAuth('login')">Đăng nhập</button>
+      <button type="button" class="auth-tab" id="registerTab" onclick="switchAuth('register')">Đăng ký</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="Nhập email của bạn" required>
+      </div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" required>
+      </div>
+      <button type="submit" class="primary-btn auth-submit" id="loginButton">Đăng nhập</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="registerEmail" placeholder="Nhập email" required>
+      </div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="registerPassword" minlength="6" required placeholder="Tối thiểu 6 ký tự">
+      </div>
+      <div class="field">
+        <label>Xác nhận mật khẩu</label>
+        <input type="password" id="registerConfirm" minlength="6" required placeholder="Nhập lại mật khẩu">
+      </div>
+      <button type="submit" class="primary-btn auth-submit" id="registerButton">Tạo tài khoản</button>
+    </form>
+
+    <div id="authMessage" class="auth-message"></div>
+  </div>
+</section>
+
+<section id="mainApp" class="app hidden">
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">♡</div>
+    <div class="brand-name">Memories</div>
+  </div>
+  <div class="avatar" id="avatar">M</div>
+</header>
+
+<aside class="sidebar">
+  <div class="nav-label">KHÔNG GIAN CỦA BẠN</div>
+  <button class="nav-btn active" data-page="home">
+    <span class="ico">⌂</span><span class="nav-text">Trang chủ</span>
+  </button>
+  <button class="nav-btn" data-page="memories">
+    <span class="ico">▧</span><span class="nav-text">Kỷ niệm</span>
+  </button>
+  <button class="nav-btn" data-page="timeline">
+    <span class="ico">◷</span><span class="nav-text">Dòng thời gian</span>
+  </button>
+  <button class="nav-btn" data-page="album">
+    <span class="ico">▣</span><span class="nav-text">Album ảnh</span>
+  </button>
+
+  <div class="nav-label" style="margin-top:20px">TÀI KHOẢN</div>
+  <button class="nav-btn" onclick="logout()">
+    <span class="ico">↪</span><span class="nav-text">Đăng xuất</span>
+  </button>
+</aside>
+
+<main class="main">
+  <div class="content" id="pageContent"></div>
+  <footer>Memories · Những ngày bình thường cũng xứng đáng được nhớ đến.</footer>
+</main>
+</section>
+
+<div id="memoryModal" class="modal hidden">
+ <div class="modal-card">
+  <div class="modal-head">
+    <h2>Tạo kỷ niệm mới</h2>
+    <button type="button" class="close" onclick="closeMemoryModal()">×</button>
+  </div>
+
+  <form id="memoryForm">
+   <div class="field">
+     <label>Tiêu đề kỷ niệm</label>
+     <input id="memoryTitle" maxlength="150" placeholder="Ví dụ: Một ngày thật đặc biệt..." required>
+   </div>
+
+   <div class="two-col">
+    <div class="field">
+      <label>Ngày kỷ niệm</label>
+      <input type="date" id="memoryDate" required>
+    </div>
+    <div class="field">
+      <label>Phân loại</label>
+      <select id="memoryCategory">
+        <option value="Cá nhân">Cá nhân</option>
+        <option value="Thành tựu">Thành tựu</option>
+        <option value="Gia đình">Gia đình</option>
+        <option value="Tình yêu">Tình yêu</option>
+        <option value="Bạn bè">Bạn bè</option>
+        <option value="Du lịch">Du lịch</option>
+        <option value="Khác">Khác</option>
+      </select>
+    </div>
+   </div>
+
+   <div class="field">
+     <label>Cảm xúc của bạn</label>
+     <div class="moods" id="moods">
+       <button type="button" class="mood" data-mood="😍">😍</button>
+       <button type="button" class="mood" data-mood="😊">😊</button>
+       <button type="button" class="mood" data-mood="😂">😂</button>
+       <button type="button" class="mood" data-mood="🥰">🥰</button>
+       <button type="button" class="mood" data-mood="😌">😌</button>
+       <button type="button" class="mood" data-mood="🥲">🥲</button>
+       <button type="button" class="mood" data-mood="😔">😔</button>
+       <button type="button" class="mood" data-mood="😡">😡</button>
+     </div>
+   </div>
+
+   <div class="field">
+     <label>Câu chuyện của bạn</label>
+     <textarea id="memoryText" placeholder="Viết lại những điều bạn muốn lưu giữ..."></textarea>
+   </div>
+
+   <div class="modal-actions">
+     <button type="button" class="cancel" onclick="closeMemoryModal()">Hủy</button>
+     <button type="submit" class="save" id="saveButton">Lưu kỷ niệm</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* 1. SUPABASE */
+
+const SUPABASE_URL = "https://rtkgzmbecvhzxasukigg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KqxT28O-lJFLJ4ebCIj3HA_WC0ns4uQ";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth:{
+      storageKey:"memories_supabase_session",
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }
+  }
+);
+
+/* 2. BIẾN */
+
+let currentUser = null;
+let currentProfile = null;
+let memories = [];
+let selectedMood = "😊";
+let toastTimer = null;
+let currentPage = "home";
+let deletingMemoryId = null;
+
+const $ = id => document.getElementById(id);
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+}[c]));
+
+function fmt(date){
+  if(!date) return "Chưa đặt ngày";
+  const parts = date.slice(0,10).split("-");
+  if(parts.length !== 3) return date;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function today(){
+  const d = new Date();
+  const local = new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+
+function toast(msg){
+  $("toast").textContent = msg;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>$("toast").classList.add("hidden"),3500);
+}
+
+function showPage(id){
+  $("loadingScreen").classList.add("hidden");
+  $("authPage").classList.add("hidden");
+  $("mainApp").classList.add("hidden");
+  $(id).classList.remove("hidden");
+}
+
+function switchAuth(type){
+  const login = type === "login";
+  $("loginForm").classList.toggle("hidden",!login);
+  $("registerForm").classList.toggle("hidden",login);
+  $("loginTab").classList.toggle("active",login);
+  $("registerTab").classList.toggle("active",!login);
+  $("authMessage").textContent = "";
+}
+
+function authMsg(msg,color="#bd6258"){
+  $("authMessage").textContent = msg;
+  $("authMessage").style.color = color;
+}
+
+/* 3. LẤY TÊN TỪ STUDYHUB */
+
+async function loadStudyHubProfile(user){
+  const {data,error} = await db
+    .from("profiles")
+    .select("id, username, display_name")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(error){
+    throw new Error(
+      "Không thể đọc hồ sơ STUDYHUB: "+error.message+
+      ". Hãy kiểm tra quyền SELECT của bảng public.profiles."
+    );
+  }
+
+  if(!data){
+    throw new Error(
+      "Không tìm thấy hồ sơ STUDYHUB cho tài khoản này. "+
+      "Hãy kiểm tra user.id trong bảng public.profiles."
+    );
+  }
+
+  const displayName =
+    (data.display_name || "").trim() ||
+    (data.username || "").trim();
+
+  if(!displayName){
+    throw new Error(
+      "Hồ sơ STUDYHUB chưa có display_name hoặc username."
+    );
+  }
+
+  currentProfile = {
+    id:data.id,
+    username:data.username,
+    display_name:displayName
+  };
+}
+
+/* 4. ĐĂNG KÝ */
+
+$("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const email = $("registerEmail").value.trim();
+  const password = $("registerPassword").value;
+
+  if(password !== $("registerConfirm").value){
+    return authMsg("Mật khẩu xác nhận không khớp!");
+  }
+
+  const b = $("registerButton");
+  b.disabled = true;
+  b.textContent = "Đang tạo tài khoản...";
+
+  try{
+    const {data,error} = await db.auth.signUp({
+      email,
+      password
+    });
+
+    if(error) throw error;
+
+    if(data.session && data.user){
+      await openApp(data.user);
+      toast("Đăng ký thành công!");
+    }else{
+      authMsg(
+        "Đăng ký thành công! Hãy kiểm tra email để xác nhận tài khoản.",
+        "#47875d"
+      );
+      $("registerForm").reset();
+    }
+  }catch(err){
+    authMsg(err.message || "Không thể tạo tài khoản!");
+  }finally{
+    b.disabled = false;
+    b.textContent = "Tạo tài khoản";
+  }
+});
+
+/* 5. ĐĂNG NHẬP */
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const b = $("loginButton");
+  b.disabled = true;
+  b.textContent = "Đang đăng nhập...";
+
+  try{
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$("loginEmail").value.trim(),
+      password:$("loginPassword").value
+    });
+
+    if(error) throw error;
+
+    await openApp(data.user);
+    toast("Đăng nhập thành công!");
+  }catch(err){
+    authMsg(err.message || "Đăng nhập thất bại!");
+  }finally{
+    b.disabled = false;
+    b.textContent = "Đăng nhập";
+  }
+});
+
+/* 6. MỞ ỨNG DỤNG */
+
+async function openApp(user){
+  currentUser = user;
+
+  await loadStudyHubProfile(user);
+
+  const display = currentProfile.display_name;
+  $("avatar").textContent = display.charAt(0).toUpperCase();
+
+  showPage("mainApp");
+  await loadMemories();
+}
+
+/* 7. TẢI KỶ NIỆM */
+
+async function loadMemories(){
+  if(!currentUser) return;
+
+  const {data,error} = await db
+    .from("memories_memories")
+    .select("id,user_id,title,text,memory_date,category,mood,image_url,created_at")
+    .eq("user_id",currentUser.id)
+    .order("memory_date",{ascending:false})
+    .order("created_at",{ascending:false});
+
+  if(error){
+    toast("Không thể tải kỷ niệm: "+error.message);
+    return;
+  }
+
+  memories = data || [];
+  renderPage();
+}
+
+/* 8. XÓA KỶ NIỆM */
+
+async function deleteMemory(memoryId){
+  if(!currentUser || deletingMemoryId) return;
+
+  const memory = memories.find(m=>String(m.id)===String(memoryId));
+
+  if(!memory){
+    toast("Không tìm thấy kỷ niệm này.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Bạn có chắc chắn muốn xóa kỷ niệm "${memory.title}" không?\n\nHành động này không thể hoàn tác.`
+  );
+
+  if(!confirmed) return;
+
+  deletingMemoryId = memoryId;
+
+  const buttons = document.querySelectorAll(
+    `[data-delete-id="${CSS.escape(String(memoryId))}"]`
+  );
+
+  buttons.forEach(button=>{
+    button.disabled = true;
+    button.textContent = "Đang xóa...";
+  });
+
+  try{
+    const {data,error} = await db
+      .from("memories_memories")
+      .delete()
+      .eq("id",memoryId)
+      .eq("user_id",currentUser.id)
+      .select("id");
+
+    if(error) throw error;
+
+    if(!data || data.length===0){
+      throw new Error(
+        "Không thể xóa kỷ niệm. Hãy kiểm tra quyền DELETE trong Supabase."
+      );
+    }
+
+    memories = memories.filter(m=>String(m.id)!==String(memoryId));
+
+    renderPage();
+
+    toast("Đã xóa kỷ niệm thành công!");
+
+  }catch(err){
+    toast("Lỗi xóa kỷ niệm: "+err.message);
+  }finally{
+    deletingMemoryId = null;
+  }
+}
+
+/* 9. ĐIỀU HƯỚNG */
+
+function nav(page){
+  currentPage = page;
+
+  document.querySelectorAll(".nav-btn[data-page]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  renderPage();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(b=>{
+  b.addEventListener("click",()=>nav(b.dataset.page));
+});
+
+/* 10. THẺ KỶ NIỆM */
+
+function memoryCard(m){
+  const id = esc(m.id);
+
+  return `
+  <article class="memory-card">
+    <div class="memory-photo">
+      ${m.image_url
+        ? `<img src="${esc(m.image_url)}" alt="">`
+        : "♡"}
+    </div>
+
+    <div class="memory-date">
+      ${esc(fmt(m.memory_date))} · ${esc(m.category||"Kỷ niệm")}
+    </div>
+
+    <h4>${esc(m.title)}</h4>
+    <p>${esc(m.text||"Một khoảnh khắc đáng nhớ.")}</p>
+
+    <div class="card-foot">
+      <span>${esc(m.mood||"♡")}</span>
+
+      <button
+        type="button"
+        class="delete-btn"
+        data-delete-id="${id}"
+        onclick="deleteMemory('${id}')">
+        Xóa kỷ niệm
+      </button>
+    </div>
+  </article>`;
+}
+
+/* 11. TRANG CHỦ VÀ CÁC TRANG */
+
+function renderPage(){
+  const name = esc(currentProfile?.display_name || "Bạn");
+  const count = memories.length;
+
+  const recent = [...memories]
+    .sort((a,b)=>(b.memory_date||"").localeCompare(a.memory_date||""))
+    .slice(0,4);
+
+  let html = "";
+
+  if(currentPage==="home"){
+    html = `
+    <section class="welcome">
+      <div class="eyebrow">
+        ${new Date().toLocaleDateString("vi-VN",{
+          weekday:"long",
+          day:"2-digit",
+          month:"long",
+          year:"numeric"
+        }).toUpperCase()}
+      </div>
+
+      <h2>Xin chào, ${name} ♡</h2>
+      <p>Hôm nay có điều gì khiến bạn mỉm cười không?</p>
+
+      <button class="add-btn" onclick="openMemoryModal()">
+        ＋ Lưu giữ khoảnh khắc
+      </button>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat">
+        <strong>${String(count).padStart(2,"0")}</strong>
+        <span>Kỷ niệm</span>
+      </div>
+
+      <div class="stat">
+        <strong>${count ? esc(fmt(recent[0]?.memory_date).split("/")[0]) : "—"}</strong>
+        <span>Ngày ghi dấu</span>
+      </div>
+
+      <div class="stat">
+        <strong>${new Date().getFullYear()}</strong>
+        <span>Năm hiện tại</span>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h3>Khoảnh khắc đáng nhớ</h3>
+      <button class="add-btn" style="margin:0" onclick="nav('memories')">
+        Xem tất cả →
+      </button>
+    </div>
+
+    <div class="home-grid">
+      <div class="memory-grid">
+        ${
+          recent.length
+          ? recent.map(memoryCard).join("")
+          : `<div class="empty">
+              <div style="font-size:30px">♡</div>
+              <b>Chưa có kỷ niệm nào</b>
+              Hãy bắt đầu lưu giữ những khoảnh khắc đặc biệt của bạn.
+            </div>`
+        }
+      </div>
+
+      <div class="future-card">
+        <div style="font-size:25px;color:var(--brown);margin-bottom:8px">♡</div>
+        <h4>Mỗi khoảnh khắc đều đáng nhớ</h4>
+        <p>Hãy lưu giữ những điều nhỏ bé hôm nay để có thể mỉm cười khi nhìn lại vào ngày mai.</p>
+      </div>
+    </div>
+
+    <div class="quote">
+      Những ngày bình thường cũng xứng đáng được nhớ đến.
+    </div>`;
+  }
+
+  else if(currentPage==="memories"){
+    html = `
+    <h1 class="page-title">Kỷ niệm của tôi</h1>
+    <p class="page-desc">Tất cả những khoảnh khắc bạn đã lưu giữ.</p>
+
+    <div class="section-head">
+      <h3>Những kỷ niệm đã lưu</h3>
+      <button class="add-btn" style="margin:0" onclick="openMemoryModal()">
+        ＋ Thêm kỷ niệm
+      </button>
+    </div>
+
+    <div class="memory-grid">
+      ${
+        memories.length
+        ? memories.map(memoryCard).join("")
+        : `<div class="empty">
+            <b>Chưa có kỷ niệm nào</b>
+            Hãy lưu lại khoảnh khắc đầu tiên nhé.
+          </div>`
+      }
+    </div>`;
+  }
+
+  else if(currentPage==="timeline"){
+    const groups = {};
+
+    [...memories]
+      .sort((a,b)=>(b.memory_date||"").localeCompare(a.memory_date||""))
+      .forEach(m=>{
+        const year = m.memory_date
+          ? m.memory_date.slice(0,4)
+          : "Chưa rõ ngày";
+
+        if(!groups[year]) groups[year] = [];
+        groups[year].push(m);
+      });
+
+    html = `
+    <h1 class="page-title">Dòng thời gian ký ức</h1>
+    <p class="page-desc">Nhìn lại hành trình của bạn qua từng năm tháng.</p>
+    ${timelineHTML(groups)}`;
+  }
+
+  else if(currentPage==="album"){
+    const photos = memories.filter(m=>m.image_url);
+
+    html = `
+    <h1 class="page-title">Album ảnh</h1>
+    <p class="page-desc">Những hình ảnh gắn liền với câu chuyện của bạn.</p>
+
+    <div class="album-grid">
+      ${
+        photos.length
+        ? photos.map(m=>`
+          <div class="album-tile">
+            <img src="${esc(m.image_url)}" alt="${esc(m.title)}">
+            <span>${esc(m.title)}</span>
+          </div>
+        `).join("")
+        : `<div class="empty">
+            <b>Album của bạn đang chờ những bức ảnh đầu tiên</b>
+            Hiện tại chưa có kỷ niệm nào có hình ảnh.
+          </div>`
+      }
+    </div>`;
+  }
+
+  $("pageContent").innerHTML = html;
+}
+
+/* 12. DÒNG THỜI GIAN */
+
+function timelineHTML(groups){
+  const years = Object.keys(groups).sort((a,b)=>{
+    if(a==="Chưa rõ ngày") return 1;
+    if(b==="Chưa rõ ngày") return -1;
+    return b.localeCompare(a);
+  });
+
+  if(!years.length){
+    return `<div class="empty">
+      <b>Dòng thời gian còn trống</b>
+      Hãy tạo kỷ niệm đầu tiên để bắt đầu hành trình.
+    </div>`;
+  }
+
+  return `
+  <div class="timeline">
+    ${years.map(year=>`
+      <div class="timeline-item">
+        <div class="timeline-year">${esc(year)}</div>
+
+        ${groups[year].map(m=>`
+          <div class="timeline-entry">
+            <small>
+              ${esc(fmt(m.memory_date))} · ${esc(m.category||"Kỷ niệm")}
+            </small>
+
+            <h4>${esc(m.title)}</h4>
+            <p>${esc(m.text||"")}</p>
+            <small>${esc(m.mood||"♡")}</small>
+
+            <div>
+              <button
+                type="button"
+                class="delete-btn timeline-delete"
+                data-delete-id="${esc(m.id)}"
+                onclick="deleteMemory('${esc(m.id)}')">
+                Xóa kỷ niệm
+              </button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+/* 13. FORM TẠO KỶ NIỆM */
+
+function openMemoryModal(){
+  $("memoryForm").reset();
+  $("memoryDate").value = today();
+  selectedMood = "😊";
+
+  document.querySelectorAll(".mood").forEach(b=>{
+    b.classList.toggle("selected",b.dataset.mood===selectedMood);
+  });
+
+  $("memoryModal").classList.remove("hidden");
+}
+
+function closeMemoryModal(){
+  $("memoryModal").classList.add("hidden");
+}
+
+/* 14. CHỌN CẢM XÚC */
+
+document.querySelectorAll(".mood").forEach(b=>{
+  b.addEventListener("click",()=>{
+    selectedMood = b.dataset.mood;
+
+    document.querySelectorAll(".mood").forEach(x=>{
+      x.classList.toggle("selected",x===b);
+    });
+  });
+});
+
+/* 15. LƯU KỶ NIỆM */
+
+$("memoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!currentUser) return;
+
+  const payload = {
+    user_id:currentUser.id,
+    title:$("memoryTitle").value.trim(),
+    text:$("memoryText").value,
+    memory_date:$("memoryDate").value || null,
+    category:$("memoryCategory").value,
+    mood:selectedMood
+  };
+
+  if(!payload.title){
+    return toast("Vui lòng nhập tiêu đề kỷ niệm.");
+  }
+
+  const b = $("saveButton");
+  b.disabled = true;
+  b.textContent = "Đang lưu...";
+
+  try{
+    const {error} = await db
+      .from("memories_memories")
+      .insert(payload);
+
+    if(error) throw error;
+
+    closeMemoryModal();
+    await loadMemories();
+    toast("Đã lưu kỷ niệm mới!");
+
+  }catch(err){
+    toast("Lỗi lưu dữ liệu: "+err.message);
+  }finally{
+    b.disabled = false;
+    b.textContent = "Lưu kỷ niệm";
+  }
+});
+
+/* 16. ĐĂNG XUẤT */
+
+async function logout(){
+  if(!confirm("Bạn có chắc chắn muốn đăng xuất?")) return;
+
+  const {error} = await db.auth.signOut({scope:"local"});
+
+  if(error) return toast(error.message);
+
+  currentUser = null;
+  currentProfile = null;
+  memories = [];
+
+  showPage("authPage");
+  switchAuth("login");
+}
+
+/* 17. THEO DÕI ĐĂNG XUẤT */
+
+db.auth.onAuthStateChange(event=>{
+  if(event==="SIGNED_OUT"){
+    currentUser = null;
+    currentProfile = null;
+    memories = [];
+    showPage("authPage");
+  }
+});
+
+/* 18. KHỞI ĐỘNG */
+
+(async()=>{
+  try{
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+
+    if(data.session?.user){
+      try{
+        await openApp(data.session.user);
+      }catch(profileError){
+        currentUser = null;
+        showPage("authPage");
+        authMsg(profileError.message);
+      }
+    }else{
+      showPage("authPage");
+    }
+  }catch(err){
+    showPage("authPage");
+    authMsg("Không thể kết nối: "+err.message);
+  }
+})();
+</script>
+</body>
+</html>
